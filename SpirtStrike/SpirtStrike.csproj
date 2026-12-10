@@ -12,5 +12,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets\spirtstrike.ico" Condition="Exists('Assets\spirtstrike.ico')" />
+    <Content Include="Localization\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
