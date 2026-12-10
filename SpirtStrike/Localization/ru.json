@@ -1,0 +1,14 @@
+{
+  "app.title": "SpirtStrike",
+  "menu.training": "Тренировка",
+  "menu.statistics": "Статистика",
+  "menu.settings": "Настройки",
+  "training.reaction": "Тест реакции",
+  "training.visual": "Визуальный поиск",
+  "action.start": "Начать тренировку",
+  "settings.language": "Язык",
+  "settings.graphics": "Качество графики",
+  "settings.fps": "Ограничение FPS",
+  "settings.sound": "Звук",
+  "status.ready": "Готово"
+}
