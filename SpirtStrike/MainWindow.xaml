@@ -5,25 +5,21 @@
         WindowStartupLocation="CenterScreen" Background="#10131B" Foreground="#F4F5FA"
         FontFamily="Segoe UI" Icon="/Assets/spirtstrike.ico">
   <Grid Margin="28">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto"/>
-      <RowDefinition Height="*"/>
-      <RowDefinition Height="Auto"/>
-    </Grid.RowDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <DockPanel Grid.Row="0" Margin="0,0,0,22">
       <StackPanel>
         <TextBlock Text="SPIRTSTRIKE" FontSize="27" FontWeight="Bold" Foreground="White"/>
         <TextBlock Text="REACTION &amp; VISUAL TRAINING" FontSize="11" Foreground="#929BB0" Margin="2,3,0,0"/>
       </StackPanel>
       <Border DockPanel.Dock="Right" Background="#202638" CornerRadius="14" Padding="14,8" VerticalAlignment="Center">
-        <TextBlock x:Name="StatusText" Text="READY" Foreground="#AFA1FF" FontWeight="Bold" FontSize="12"/>
+        <StackPanel>
+          <TextBlock x:Name="ProfileText" Text="PLAYER" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12"/>
+          <TextBlock x:Name="RankText" Text="ROOKIE" Foreground="#AFA1FF" FontSize="10"/>
+        </StackPanel>
       </Border>
     </DockPanel>
     <Grid Grid.Row="1">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="250"/>
-        <ColumnDefinition Width="*"/>
-      </Grid.ColumnDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
       <Border Grid.Column="0" Background="#191F2B" CornerRadius="18" Padding="20" Margin="0,0,18,0">
         <StackPanel>
           <TextBlock Text="TRAINING MODES" FontSize="12" FontWeight="Bold" Foreground="#929BB0" Margin="0,0,0,16"/>
@@ -43,11 +39,7 @@
       </Border>
       <Border Grid.Column="1" Background="#191F2B" CornerRadius="18" Padding="24">
         <Grid>
-          <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-          </Grid.RowDefinitions>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
           <StackPanel Grid.Row="0">
             <TextBlock x:Name="ModeTitle" Text="REACTION TEST" FontSize="17" FontWeight="Bold"/>
             <TextBlock x:Name="InstructionText" Text="Press START. Wait until the panel turns green, then click it as quickly as you can." Foreground="#929BB0" TextWrapping="Wrap" Margin="0,7,0,0"/>
@@ -58,24 +50,17 @@
                 <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="16">
                   <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
-                <ControlTemplate.Triggers>
-                  <Trigger Property="IsMouseOver" Value="True">
-                    <Setter TargetName="Surface" Property="Opacity" Value="0.92"/>
-                  </Trigger>
-                </ControlTemplate.Triggers>
+                <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.92"/></Trigger></ControlTemplate.Triggers>
               </ControlTemplate>
             </Button.Template>
           </Button>
           <DockPanel Grid.Row="2" LastChildFill="False">
-            <StackPanel DockPanel.Dock="Left">
-              <TextBlock Text="CURRENT ATTEMPT" FontSize="10" Foreground="#929BB0"/>
-              <TextBlock x:Name="CurrentResultText" Text="—" FontSize="23" FontWeight="Bold"/>
-            </StackPanel>
+            <StackPanel DockPanel.Dock="Left"><TextBlock Text="CURRENT ATTEMPT" FontSize="10" Foreground="#929BB0"/><TextBlock x:Name="CurrentResultText" Text="—" FontSize="23" FontWeight="Bold"/></StackPanel>
             <Button x:Name="StartButton" DockPanel.Dock="Right" Content="START TRAINING" Width="190" Height="48" Background="#7C5CFF" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="Start_Click"/>
           </DockPanel>
         </Grid>
       </Border>
     </Grid>
-    <TextBlock Grid.Row="2" Text="SpirtStrike • Local training profile • Your results stay on this PC" Foreground="#687287" FontSize="11" HorizontalAlignment="Center" Margin="0,18,0,0"/>
+    <TextBlock Grid.Row="2" Text="SpirtStrike • Local profile • Progress saved on this PC" Foreground="#687287" FontSize="11" HorizontalAlignment="Center" Margin="0,18,0,0"/>
   </Grid>
 </Window>
