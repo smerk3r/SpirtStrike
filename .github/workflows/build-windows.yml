@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -33,7 +33,6 @@ jobs:
           $font = New-Object System.Drawing.Font("Arial",112,[System.Drawing.FontStyle]::Bold)
           $brush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(124,92,255))
           $g.DrawString("S",$font,$brush,54,42)
-          $bmp.Save("$PWD\Assets\spirtstrike.png",[System.Drawing.Imaging.ImageFormat]::Png)
           $icon = [System.Drawing.Icon]::FromHandle($bmp.GetHicon())
           $stream = [System.IO.File]::Create("$PWD\Assets\spirtstrike.ico")
           $icon.Save($stream)
@@ -42,6 +41,13 @@ jobs:
 
       - name: Publish self-contained Windows app
         run: dotnet publish SpirtStrike/SpirtStrike.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+
+      - name: Prepare installer inputs
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force installer/publish, installer/Assets | Out-Null
+          Copy-Item publish/* installer/publish/ -Recurse -Force
+          Copy-Item Assets/spirtstrike.ico installer/Assets/spirtstrike.ico -Force
 
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
