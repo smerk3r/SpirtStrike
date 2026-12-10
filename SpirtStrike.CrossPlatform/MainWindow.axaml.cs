@@ -72,7 +72,8 @@ public partial class MainWindow : Window
     {
         var title = Text("Привет.", 42, true);
         var body = Text("Рады видеть тебя в SpirtStrike.", 16, color: Muted);
-        var next = MakeButton("ПРОДОЛЖИТЬ  →", async () =>
+        Button next = null!;
+        next = MakeButton("ПРОДОЛЖИТЬ  →", async () =>
         {
             _intro++;
             if (_intro == 1) { title.Text = "Новый Counter-Strike — от другого создателя."; body.Text = "Собственный стиль, тренировки и соревновательный дух SpirtStrike."; }
