@@ -45,13 +45,9 @@ jobs:
         run: tar -czf SpirtStrike-${{ matrix.rid }}.tar.gz -C publish .
       - name: Package Windows and macOS
         if: matrix.archive == 'zip'
-        run: |
-          if [ "${{ runner.os }}" = "Windows" ]; then
-            Compress-Archive -Path publish/* -DestinationPath SpirtStrike-${{ matrix.rid }}.zip
-          else
-            ditto -c -k --sequesterRsrc --keepParent publish SpirtStrike-${{ matrix.rid }}.zip
-          fi
         shell: pwsh
+        run: |
+          Compress-Archive -Path publish/* -DestinationPath SpirtStrike-${{ matrix.rid }}.zip -Force
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:
