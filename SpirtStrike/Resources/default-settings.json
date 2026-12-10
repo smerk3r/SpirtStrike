@@ -1,0 +1,11 @@
+{
+  "Language": "en",
+  "Theme": "dark",
+  "MinimumFpsTarget": 90,
+  "TargetFps": 0,
+  "GraphicsQuality": "medium",
+  "ReduceAnimations": false,
+  "SoundEnabled": true,
+  "MasterVolume": 0.8,
+  "PlayerName": "Player"
+}
