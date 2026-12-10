@@ -2,7 +2,7 @@ extends Node3D
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const MAP_FACTORY := preload("res://scripts/map_factory.gd")
-const BOT_SCENE := preload("res://scenes/training_bot.tscn")
+const CRYSTAL_SCENE := preload("res://scenes/crystal.tscn")
 
 var player: CharacterBody3D
 var hud: CanvasLayer
@@ -15,13 +15,13 @@ func _ready() -> void:
     _build_world()
     _spawn_player()
     _build_hud()
-    _spawn_training_bots(6)
+    _spawn_crystals()
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _process(delta: float) -> void:
     round_time += delta
     if is_instance_valid(status_label):
-        status_label.text = "SPIRTSTRIKE  |  TRAINING\nSCORE  %03d     TIME  %02d:%02d     MAP  %s" % [score, int(round_time) / 60, int(round_time) % 60, "RAILYARD" if map_index == 0 else "WAREHOUSE"]
+        status_label.text = "SPIRTSTRIKE  |  ARENA RUN\nCRYSTALS  %03d     TIME  %02d:%02d     MAP  %s" % [score, int(round_time) / 60, int(round_time) % 60, "RAILYARD" if map_index == 0 else "WAREHOUSE"]
 
 func _unhandled_input(event: InputEvent) -> void:
     if event.is_action_pressed("pause_game"):
@@ -30,7 +30,7 @@ func _unhandled_input(event: InputEvent) -> void:
         map_index = 1 - map_index
         _build_world()
         _spawn_player()
-        _spawn_training_bots(6)
+        _spawn_crystals()
 
 func _build_world() -> void:
     for child in get_children():
@@ -68,26 +68,30 @@ func _spawn_player() -> void:
     player = PLAYER_SCENE.instantiate()
     add_child(player)
     player.global_position = Vector3(0, 1.2, 8)
-    player.hit_target.connect(_on_target_hit)
 
-func _spawn_training_bots(amount: int) -> void:
-    for old_bot in get_tree().get_nodes_in_group("training_targets"):
-        old_bot.queue_free()
-    for i in range(amount):
-        var bot := BOT_SCENE.instantiate()
-        bot.add_to_group("training_targets")
-        add_child(bot)
-        var x := float((i % 3) * 7 - 7)
-        var z := float(-8 - int(i / 3) * 9)
-        bot.global_position = Vector3(x, 0.1, z)
-        bot.destroyed.connect(_on_bot_destroyed)
+func _spawn_crystals() -> void:
+    for old_crystal in get_tree().get_nodes_in_group("arena_crystals"):
+        old_crystal.queue_free()
+    var points := [
+        Vector3(-24, 1.2, -25), Vector3(24, 1.2, -39),
+        Vector3(-5, 1.2, -8), Vector3(10, 1.2, -29),
+        Vector3(-10, 1.2, -43), Vector3(0, 1.2, -55),
+        Vector3(-30, 1.2, -8), Vector3(30, 1.2, -50)
+    ] if map_index == 0 else [
+        Vector3(-22, 1.2, -8), Vector3(22, 1.2, -28),
+        Vector3(-22, 1.2, -43), Vector3(22, 1.2, -8),
+        Vector3(0, 1.2, -30), Vector3(0, 1.2, -45),
+        Vector3(-10, 1.2, -16), Vector3(10, 1.2, -16)
+    ]
+    for point in points:
+        var crystal := CRYSTAL_SCENE.instantiate()
+        crystal.add_to_group("arena_crystals")
+        add_child(crystal)
+        crystal.global_position = point
+        crystal.collected.connect(_on_crystal_collected)
 
-func _on_target_hit(target: Node) -> void:
-    if is_instance_valid(target) and target.has_method("take_hit"):
-        target.take_hit()
-
-func _on_bot_destroyed() -> void:
-    score += 100
+func _on_crystal_collected() -> void:
+    score += 1
 
 func _build_hud() -> void:
     hud = CanvasLayer.new()
@@ -98,14 +102,14 @@ func _build_hud() -> void:
     status_label.add_theme_color_override("font_color", Color("#f0f2ff"))
     hud.add_child(status_label)
     var help := Label.new()
-    help.text = "WASD — move   SPACE — jump   LMB — fire   R — reload   F1 — change map   ESC — mouse"
+    help.text = "WASD — move   SPACE — jump   F1 — change map   ESC — release/capture mouse"
     help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
     help.position = Vector2(24, -42)
     help.add_theme_color_override("font_color", Color("#d0d5e5"))
     hud.add_child(help)
     var crosshair := Label.new()
-    crosshair.text = "+"
-    crosshair.add_theme_font_size_override("font_size", 28)
+    crosshair.text = "•"
+    crosshair.add_theme_font_size_override("font_size", 22)
     crosshair.set_anchors_preset(Control.PRESET_CENTER)
-    crosshair.position = Vector2(-7, -18)
+    crosshair.position = Vector2(-5, -15)
     hud.add_child(crosshair)
