@@ -1,0 +1,7 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SpirtStrike.CrossPlatform.MainWindow"
+        Title="SpirtStrike" Width="1120" Height="740" MinWidth="900" MinHeight="620"
+        Background="#0B0D15">
+  <Grid x:Name="Root" />
+</Window>
