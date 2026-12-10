@@ -56,7 +56,7 @@
       <Grid Grid.Column="1">
         <Grid x:Name="IntroPanel" Visibility="Visible">
           <StackPanel VerticalAlignment="Center">
-            <TextBlock Text="SPIRTSTRIKE" Foreground="#AFA0FF" FontSize="12" FontWeight="Bold" LetterSpacing="2"/>
+            <TextBlock Text="SPIRTSTRIKE" Foreground="#AFA0FF" FontSize="12" FontWeight="Bold"/>
             <TextBlock x:Name="IntroTitle" Text="Привет." FontSize="42" FontWeight="Bold" Margin="0,18,0,12"/>
             <TextBlock x:Name="IntroBody" Text="Рады видеть тебя здесь." FontSize="16" Foreground="#AEB3C5"
                        TextWrapping="Wrap" LineHeight="25" Margin="0,0,0,30"/>
