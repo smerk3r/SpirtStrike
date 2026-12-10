@@ -51,6 +51,7 @@ jobs:
         run: godot --headless --editor --path SpirtStrike.Game --quit
 
       - name: Export game
+        shell: bash
         run: |
           mkdir -p SpirtStrike.Game/build
           godot --headless --path SpirtStrike.Game --export-release "${{ matrix.preset }}" "${{ matrix.output }}"
@@ -92,12 +93,14 @@ jobs:
 
       - name: Package Linux
         if: matrix.package == 'linux'
+        shell: bash
         run: |
           chmod +x SpirtStrike.Game/build/SpirtStrike.x86_64
           tar -czf SpirtStrike-Linux-x64.tar.gz -C SpirtStrike.Game/build SpirtStrike.x86_64
 
       - name: Package macOS
         if: matrix.package == 'macos'
+        shell: bash
         run: ditto -c -k --sequesterRsrc --keepParent SpirtStrike.Game/build/SpirtStrike.app SpirtStrike-macOS.zip
 
       - name: Upload Windows installer
