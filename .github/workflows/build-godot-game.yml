@@ -1,0 +1,143 @@
+name: Build SpirtStrike 3D Game
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths:
+      - "SpirtStrike.Game/**"
+      - "installer/SpirtStrike.Game.iss"
+      - ".github/workflows/build-godot-game.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    name: Build ${{ matrix.label }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            label: Windows
+            preset: Windows Desktop
+            output: SpirtStrike.Game/build/SpirtStrike.exe
+            package: windows
+          - runner: ubuntu-latest
+            label: Linux
+            preset: Linux/X11
+            output: SpirtStrike.Game/build/SpirtStrike.x86_64
+            package: linux
+          - runner: macos-latest
+            label: macOS
+            preset: macOS
+            output: SpirtStrike.Game/build/SpirtStrike.app
+            package: macos
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot 4.3 and export templates
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+          include-templates: true
+
+      - name: Validate Godot project
+        run: godot --headless --editor --path SpirtStrike.Game --quit
+
+      - name: Export game
+        run: |
+          mkdir -p SpirtStrike.Game/build
+          godot --headless --path SpirtStrike.Game --export-release "${{ matrix.preset }}" "${{ matrix.output }}"
+
+      - name: Create Windows installer icon
+        if: matrix.package == 'windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force Assets | Out-Null
+          Add-Type -AssemblyName System.Drawing
+          $bmp = New-Object System.Drawing.Bitmap 256,256
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+          $g.Clear([System.Drawing.Color]::FromArgb(16,19,27))
+          $font = New-Object System.Drawing.Font("Arial",112,[System.Drawing.FontStyle]::Bold)
+          $brush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(124,92,255))
+          $g.DrawString("S",$font,$brush,54,42)
+          $icon = [System.Drawing.Icon]::FromHandle($bmp.GetHicon())
+          $stream = [System.IO.File]::Create("$PWD\Assets\spirtstrike.ico")
+          $icon.Save($stream)
+          $stream.Close()
+          $g.Dispose(); $bmp.Dispose(); $font.Dispose(); $brush.Dispose()
+
+      - name: Prepare Windows installer
+        if: matrix.package == 'windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force installer/publish, installer/Assets | Out-Null
+          Copy-Item SpirtStrike.Game/build/SpirtStrike.exe installer/publish/SpirtStrike.exe -Force
+          Copy-Item Assets/spirtstrike.ico installer/Assets/spirtstrike.ico -Force
+
+      - name: Install Inno Setup
+        if: matrix.package == 'windows'
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build Windows Setup
+        if: matrix.package == 'windows'
+        run: iscc installer/SpirtStrike.Game.iss
+
+      - name: Package Linux
+        if: matrix.package == 'linux'
+        run: |
+          chmod +x SpirtStrike.Game/build/SpirtStrike.x86_64
+          tar -czf SpirtStrike-Linux-x64.tar.gz -C SpirtStrike.Game/build SpirtStrike.x86_64
+
+      - name: Package macOS
+        if: matrix.package == 'macos'
+        run: ditto -c -k --sequesterRsrc --keepParent SpirtStrike.Game/build/SpirtStrike.app SpirtStrike-macOS.zip
+
+      - name: Upload Windows installer
+        if: matrix.package == 'windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpirtStrike-Windows-Setup
+          path: installer/Output/SpirtStrike-Setup.exe
+          if-no-files-found: error
+
+      - name: Upload Linux package
+        if: matrix.package == 'linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpirtStrike-Linux-x64
+          path: SpirtStrike-Linux-x64.tar.gz
+          if-no-files-found: error
+
+      - name: Upload macOS package
+        if: matrix.package == 'macos'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpirtStrike-macOS
+          path: SpirtStrike-macOS.zip
+          if-no-files-found: error
+
+      - name: Publish Windows release asset
+        if: startsWith(github.ref, 'refs/tags/v') && matrix.package == 'windows'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer/Output/SpirtStrike-Setup.exe
+
+      - name: Publish Linux release asset
+        if: startsWith(github.ref, 'refs/tags/v') && matrix.package == 'linux'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: SpirtStrike-Linux-x64.tar.gz
+
+      - name: Publish macOS release asset
+        if: startsWith(github.ref, 'refs/tags/v') && matrix.package == 'macos'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: SpirtStrike-macOS.zip
