@@ -12,9 +12,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(35) };
     private readonly Random _random = new();
     private readonly List<double> _results = new();
-    private readonly string _statsPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "SpirtStrike", "stats.json");
+    private readonly string _statsPath;
     private DateTime _goAt;
     private bool _waiting;
     private bool _ready;
@@ -29,6 +27,10 @@ public partial class MainWindow : Window
         InitializeComponent();
         ProfileText.Text = displayName;
         RankText.Text = rank.ToUpperInvariant() + "  •  @" + username;
+        var safeUser = string.Concat(username.Where(char.IsLetterOrDigit));
+        _statsPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "SpirtStrike", "Profiles", safeUser, "stats.json");
         _timer.Tick += Timer_Tick;
         LoadStats();
         UpdateStats();
