@@ -21,6 +21,15 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
+      - name: Build SpirtLog API
+        run: dotnet publish SpirtLog/SpirtLog.Api/SpirtLog.Api.csproj -c Release -o spirtlog-api
+
+      - name: Upload SpirtLog API
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpirtLog-API
+          path: spirtlog-api/
+
       - name: Create app icon
         shell: pwsh
         run: |
