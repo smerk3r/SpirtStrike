@@ -21,7 +21,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
     round_time += delta
     if is_instance_valid(status_label):
-        status_label.text = "SPIRTSTRIKE  |  ARENA RUN\nCRYSTALS  %03d     TIME  %02d:%02d     MAP  %s" % [score, int(round_time) / 60, int(round_time) % 60, "RAILYARD" if map_index == 0 else "WAREHOUSE"]
+        status_label.text = "SPIRTSTRIKE  |  ARENA RUN\nCRYSTALS  %03d     TIME  %02d:%02d     MAP  %s" % [score, int(round_time / 60.0), int(round_time) % 60, "RAILYARD" if map_index == 0 else "WAREHOUSE"]
 
 func _unhandled_input(event: InputEvent) -> void:
     if event.is_action_pressed("pause_game"):
@@ -40,7 +40,10 @@ func _build_world() -> void:
     world_root.name = "GeneratedWorld"
     world_root.add_to_group("generated_world")
     add_child(world_root)
-    MAP_FACTORY.build_railyard(world_root) if map_index == 0 else MAP_FACTORY.build_warehouse(world_root)
+    if map_index == 0:
+        MAP_FACTORY.build_railyard(world_root)
+    else:
+        MAP_FACTORY.build_warehouse(world_root)
     var env := WorldEnvironment.new()
     var environment := Environment.new()
     environment.background_mode = Environment.BG_SKY
