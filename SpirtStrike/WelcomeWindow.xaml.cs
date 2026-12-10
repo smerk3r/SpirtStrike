@@ -46,12 +46,14 @@ public partial class WelcomeWindow : Window
 
     private async Task AnimateIntro()
     {
-        var transform = new System.Windows.Media.TranslateTransform(28, 0);
-        IntroTitle.RenderTransform = transform;
-        IntroBody.RenderTransform = transform;
+        var titleTransform = new System.Windows.Media.TranslateTransform(28, 0);
+        var bodyTransform = new System.Windows.Media.TranslateTransform(28, 0);
+        IntroTitle.RenderTransform = titleTransform;
+        IntroBody.RenderTransform = bodyTransform;
         var animation = new DoubleAnimation(28, 0, TimeSpan.FromMilliseconds(360))
         { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } };
-        transform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, animation);
+        titleTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, animation);
+        bodyTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, animation);
         IntroTitle.BeginAnimation(OpacityProperty, new DoubleAnimation(0.25, 1, TimeSpan.FromMilliseconds(360)));
         IntroBody.BeginAnimation(OpacityProperty, new DoubleAnimation(0.25, 1, TimeSpan.FromMilliseconds(420)));
         await Task.Delay(430);
