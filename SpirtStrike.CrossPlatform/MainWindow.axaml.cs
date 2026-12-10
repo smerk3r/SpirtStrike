@@ -3,9 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
-using Avalonia.Media.Transformation;
-using Avalonia.Animation;
-using Avalonia.Animation.Easings;
 
 namespace SpirtStrike.CrossPlatform;
 
