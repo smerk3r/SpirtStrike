@@ -71,8 +71,11 @@ func _spawn_player() -> void:
     player.hit_target.connect(_on_target_hit)
 
 func _spawn_training_bots(amount: int) -> void:
+    for old_bot in get_tree().get_nodes_in_group("training_targets"):
+        old_bot.queue_free()
     for i in range(amount):
         var bot := BOT_SCENE.instantiate()
+        bot.add_to_group("training_targets")
         add_child(bot)
         var x := float((i % 3) * 7 - 7)
         var z := float(-8 - int(i / 3) * 9)
@@ -82,8 +85,6 @@ func _spawn_training_bots(amount: int) -> void:
 func _on_target_hit(target: Node) -> void:
     if is_instance_valid(target) and target.has_method("take_hit"):
         target.take_hit()
-        if target.get("health") <= 0:
-            score += 100
 
 func _on_bot_destroyed() -> void:
     score += 100
