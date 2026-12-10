@@ -1,0 +1,14 @@
+{
+  "app.title": "SpirtStrike",
+  "menu.training": "Training",
+  "menu.statistics": "Statistics",
+  "menu.settings": "Settings",
+  "training.reaction": "Reaction test",
+  "training.visual": "Visual scan",
+  "action.start": "Start training",
+  "settings.language": "Language",
+  "settings.graphics": "Graphics quality",
+  "settings.fps": "FPS limit",
+  "settings.sound": "Sound",
+  "status.ready": "Ready"
+}
