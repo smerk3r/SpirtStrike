@@ -18,9 +18,9 @@ app.MapPost("/api/auth/register", async (RegisterRequest request) =>
 {
     var username = NormalizeUsername(request.Username);
     if (!IsValidUsername(username))
-        return Results.BadRequest(new { error = "Username must be 3-20 characters: letters, numbers, or underscore." });
+        return (IResult)Results.BadRequest(new { error = "Username must be 3-20 characters: letters, numbers, or underscore." });
     if (request.Password is null || request.Password.Length < 10 || request.Password.Length > 128)
-        return Results.BadRequest(new { error = "Password must contain 10-128 characters." });
+        return (IResult)Results.BadRequest(new { error = "Password must contain 10-128 characters." });
 
     var salt = RandomNumberGenerator.GetBytes(16);
     var passwordHash = HashPassword(request.Password, salt);
@@ -37,11 +37,11 @@ app.MapPost("/api/auth/register", async (RegisterRequest request) =>
     insert.Parameters.AddWithValue("$created", DateTimeOffset.UtcNow.ToString("O"));
     try { await insert.ExecuteNonQueryAsync(); }
     catch (SqliteException ex) when (ex.SqliteErrorCode == 19)
-    { return Results.Conflict(new { error = "This username is already taken." }); }
+    { return (IResult)Results.Conflict(new { error = "This username is already taken." }); }
 
     var userId = db.LastInsertRowId;
     var token = await CreateSession(db, userId);
-    return Results.Created("/api/account/me", new AuthResponse(token, username, DateTimeOffset.UtcNow.AddDays(sessionDays)));
+    return (IResult)Results.Created("/api/account/me", new AuthResponse(token, username, DateTimeOffset.UtcNow.AddDays(sessionDays)));
 });
 
 app.MapPost("/api/auth/login", async (LoginRequest request) =>
@@ -53,7 +53,7 @@ app.MapPost("/api/auth/login", async (LoginRequest request) =>
     query.CommandText = "SELECT id, password_hash, password_salt FROM users WHERE username = $username;";
     query.Parameters.AddWithValue("$username", username);
     await using var reader = await query.ExecuteReaderAsync();
-    if (!await reader.ReadAsync()) return Results.Unauthorized();
+    if (!await reader.ReadAsync()) return (IResult)Results.Unauthorized();
     var userId = reader.GetInt64(0);
     var storedHash = Convert.FromBase64String(reader.GetString(1));
     var salt = Convert.FromBase64String(reader.GetString(2));
@@ -61,19 +61,19 @@ app.MapPost("/api/auth/login", async (LoginRequest request) =>
     if (request.Password is null || !CryptographicOperations.FixedTimeEquals(HashPassword(request.Password, salt), storedHash))
         return Results.Unauthorized();
     var token = await CreateSession(db, userId);
-    return Results.Ok(new AuthResponse(token, username, DateTimeOffset.UtcNow.AddDays(sessionDays)));
+    return (IResult)Results.Ok(new AuthResponse(token, username, DateTimeOffset.UtcNow.AddDays(sessionDays)));
 });
 
 app.MapGet("/api/account/me", async (HttpRequest request) =>
 {
     var user = await FindUser(request, connectionString);
-    return user is null ? Results.Unauthorized() : Results.Ok(new { user.Username, user.CreatedUtc });
+    return user is null ? (IResult)Results.Unauthorized() : Results.Ok(new { user.Username, user.CreatedUtc });
 });
 
 app.MapGet("/api/account/stats", async (HttpRequest request) =>
 {
     var user = await FindUser(request, connectionString);
-    if (user is null) return Results.Unauthorized();
+    if (user is null) return (IResult)Results.Unauthorized();
     await using var db = new SqliteConnection(connectionString);
     await db.OpenAsync();
     await using var query = db.CreateCommand();
@@ -81,7 +81,7 @@ app.MapGet("/api/account/stats", async (HttpRequest request) =>
     query.Parameters.AddWithValue("$id", user.Id);
     await using var reader = await query.ExecuteReaderAsync();
     return await reader.ReadAsync()
-        ? Results.Content(reader.GetString(0), "application/json")
+        ? (IResult)Results.Content(reader.GetString(0), "application/json")
         : Results.Content("{}", "application/json");
 });
 
@@ -91,10 +91,10 @@ app.MapPut("/api/account/stats", async (HttpRequest request, HttpContext context
     if (user is null) return Results.Unauthorized();
     using var document = await System.Text.Json.JsonDocument.ParseAsync(context.Request.Body);
     if (document.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object)
-        return Results.BadRequest(new { error = "Statistics must be a JSON object." });
+        return (IResult)Results.BadRequest(new { error = "Statistics must be a JSON object." });
     var payload = document.RootElement.GetRawText();
     if (Encoding.UTF8.GetByteCount(payload) > 64 * 1024)
-        return Results.BadRequest(new { error = "Statistics payload is too large." });
+        return (IResult)Results.BadRequest(new { error = "Statistics payload is too large." });
     await using var db = new SqliteConnection(connectionString);
     await db.OpenAsync();
     await using var save = db.CreateCommand();
