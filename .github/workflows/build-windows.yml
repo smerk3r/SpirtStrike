@@ -1,0 +1,63 @@
+name: Build SpirtStrike for Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Create app icon
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force Assets | Out-Null
+          Add-Type -AssemblyName System.Drawing
+          $bmp = New-Object System.Drawing.Bitmap 256,256
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+          $g.Clear([System.Drawing.Color]::FromArgb(16,19,27))
+          $font = New-Object System.Drawing.Font("Arial",112,[System.Drawing.FontStyle]::Bold)
+          $brush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(124,92,255))
+          $g.DrawString("S",$font,$brush,54,42)
+          $bmp.Save("$PWD\Assets\spirtstrike.png",[System.Drawing.Imaging.ImageFormat]::Png)
+          $icon = [System.Drawing.Icon]::FromHandle($bmp.GetHicon())
+          $stream = [System.IO.File]::Create("$PWD\Assets\spirtstrike.ico")
+          $icon.Save($stream)
+          $stream.Close()
+          $g.Dispose(); $bmp.Dispose(); $font.Dispose(); $brush.Dispose()
+
+      - name: Publish self-contained Windows app
+        run: dotnet publish SpirtStrike/SpirtStrike.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build installer
+        run: iscc installer/SpirtStrike.iss
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpirtStrike-Windows-Setup
+          path: installer/Output/SpirtStrike-Setup.exe
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer/Output/SpirtStrike-Setup.exe
