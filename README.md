@@ -1,6 +1,14 @@
 # SpirtStrike
 
-SpirtStrike is a Windows reaction and visual-training desktop app.
+SpirtStrike includes a Windows reaction-training desktop app and a separate cross-platform Godot 4 3D arena prototype.
+
+## 3D Game
+- Godot project: `SpirtStrike.Game/`
+- First-person movement, two procedural blockout maps (Railyard and Warehouse), collectible objectives, score and timer.
+- Build workflow: **Build SpirtStrike 3D Game** exports Windows (`SpirtStrike-Setup.exe`), Linux (`SpirtStrike-Linux-x64.tar.gz`) and macOS (`SpirtStrike-macOS.zip`).
+- The 3D game is an early prototype; original art, animation, audio, more maps and online co-op are still in development.
+
+## Windows training app
 
 ## Features
 - Reaction-time training with false-start detection.
